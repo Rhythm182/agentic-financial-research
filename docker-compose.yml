@@ -1,0 +1,40 @@
+services:
+  db:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: postgres
+      POSTGRES_DB: finresearch
+    ports:
+      - "5432:5432"
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  api:
+    build: .
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      # Note the hostname here is `db` (the compose service name), not
+      # `localhost` — inside the Docker network, containers reach each
+      # other by service name, not via the host machine's loopback.
+      DATABASE_URL: postgresql+asyncpg://postgres:postgres@db:5432/finresearch
+      ANTHROPIC_API_KEY: ${ANTHROPIC_API_KEY}
+      ANTHROPIC_MODEL: ${ANTHROPIC_MODEL:-claude-haiku-4-5-20251001}
+      SEC_EDGAR_USER_AGENT: ${SEC_EDGAR_USER_AGENT}
+      ENVIRONMENT: docker
+    ports:
+      - "8000:8000"
+    # Run migrations on every startup so `docker compose up` is a genuine
+    # one-command bring-up — no separate manual migration step required.
+    command: >
+      sh -c "alembic upgrade head && uvicorn app.main:app --host 0.0.0.0 --port 8000"
+
+volumes:
+  pgdata:

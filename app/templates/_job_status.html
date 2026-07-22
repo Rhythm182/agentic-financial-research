@@ -1,0 +1,10 @@
+<div class="card" {% if status not in ["completed", "failed"] %}hx-get="/web/research/{{ job_id }}/status" hx-trigger="load delay:2s" hx-swap="outerHTML"{% endif %}>
+    <p><strong>{{ ticker }}</strong> &mdash; <span class="badge badge-{{ status }}">{{ status }}</span></p>
+    {% if status == "completed" %}
+        <p><a href="/reports/{{ job_id }}">View report &rarr;</a></p>
+    {% elif status == "failed" %}
+        <p class="muted">{{ error_message or "Something went wrong." }}</p>
+    {% else %}
+        <p class="muted">Running filings, market-intelligence, and fundamentals agents concurrently&hellip;</p>
+    {% endif %}
+</div>

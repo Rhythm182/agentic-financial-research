@@ -1,0 +1,20 @@
+{% extends "base.html" %}
+{% block content %}
+<h1>Reports</h1>
+<table>
+<thead><tr><th>Ticker</th><th>Status</th><th>Created</th><th>Completed</th><th></th></tr></thead>
+<tbody>
+{% for job in jobs %}
+<tr>
+<td>{{ job.ticker }}{% if job.report and job.report.content_json.is_sample %} <span class="muted">(sample)</span>{% endif %}</td>
+<td><span class="badge badge-{{ job.status.value }}">{{ job.status.value }}</span></td>
+<td class="muted">{{ job.created_at.strftime("%Y-%m-%d %H:%M") }}</td>
+<td class="muted">{{ job.completed_at.strftime("%Y-%m-%d %H:%M") if job.completed_at else "—" }}</td>
+<td>{% if job.status.value == "completed" %}<a href="/reports/{{ job.id }}">View &rarr;</a>{% endif %}</td>
+</tr>
+{% else %}
+<tr><td colspan="5" class="muted">No research jobs yet. <a href="/">Start one</a>.</td></tr>
+{% endfor %}
+</tbody>
+</table>
+{% endblock %}

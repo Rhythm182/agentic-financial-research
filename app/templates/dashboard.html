@@ -1,0 +1,53 @@
+{% extends "base.html" %}
+{% block content %}
+<h1>Metrics Dashboard</h1>
+<p class="muted" id="totals">Loading&hellip;</p>
+
+<div class="grid-2">
+    <div class="card"><h3>Jobs by Status</h3><canvas id="statusChart"></canvas></div>
+    <div class="card"><h3>Avg Latency per Agent (ms)</h3><canvas id="agentChart"></canvas></div>
+</div>
+<div class="card"><h3>Jobs Over Time</h3><canvas id="timeChart"></canvas></div>
+<div class="card"><h3>Most Researched Tickers</h3><canvas id="tickerChart"></canvas></div>
+
+<script>
+fetch('/api/metrics/summary').then(r => r.json()).then(data => {
+    document.getElementById('totals').textContent =
+        `${data.total_jobs} total jobs · $${data.total_cost_usd.toFixed(4)} total Claude API cost so far`;
+
+    new Chart(document.getElementById('statusChart'), {
+        type: 'doughnut',
+        data: {
+            labels: Object.keys(data.jobs_by_status),
+            datasets: [{ data: Object.values(data.jobs_by_status) }]
+        }
+    });
+
+    new Chart(document.getElementById('agentChart'), {
+        type: 'bar',
+        data: {
+            labels: data.per_agent.map(a => a.agent_type),
+            datasets: [{ label: 'Avg Latency (ms)', data: data.per_agent.map(a => a.avg_latency_ms) }]
+        },
+        options: { scales: { y: { beginAtZero: true } } }
+    });
+
+    new Chart(document.getElementById('timeChart'), {
+        type: 'line',
+        data: {
+            labels: data.jobs_over_time.map(d => d.day),
+            datasets: [{ label: 'Jobs', data: data.jobs_over_time.map(d => d.count) }]
+        }
+    });
+
+    new Chart(document.getElementById('tickerChart'), {
+        type: 'bar',
+        data: {
+            labels: data.top_tickers.map(t => t.ticker),
+            datasets: [{ label: 'Times Researched', data: data.top_tickers.map(t => t.count) }]
+        },
+        options: { indexAxis: 'y' }
+    });
+});
+</script>
+{% endblock %}

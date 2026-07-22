@@ -1,0 +1,12 @@
+{% extends "base.html" %}
+{% block content %}
+<h1>Agentic Financial Research Platform</h1>
+<p class="muted">Enter a ticker to kick off filings, market-intelligence, and fundamentals/risk agents running concurrently, synthesized into one investment research report.</p>
+
+<form hx-post="/web/research" hx-target="#job-status" hx-swap="innerHTML">
+    <input type="text" name="ticker" placeholder="e.g. AAPL" required maxlength="10" style="text-transform:uppercase">
+    <button type="submit">Research</button>
+</form>
+
+<div id="job-status" style="margin-top:1.5rem"></div>
+{% endblock %}

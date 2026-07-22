@@ -1,0 +1,30 @@
+# --- Web framework ---
+fastapi==0.115.6
+uvicorn[standard]==0.34.0
+
+# --- Settings / env ---
+pydantic==2.10.4
+pydantic-settings==2.7.1
+python-dotenv==1.0.1
+
+# --- Database ---
+sqlalchemy[asyncio]==2.0.36
+asyncpg==0.30.0
+alembic==1.14.0
+
+# --- Anthropic API ---
+anthropic==0.42.0
+
+# --- HTTP client (for calling SEC EDGAR / Finnhub) ---
+httpx==0.28.1
+
+# --- Financial data ---
+# Yahoo Finance's undocumented API changes frequently and yfinance ships
+# frequent point releases to keep pace (older pins broke crumb/session
+# negotiation entirely) — keep this reasonably current if data fetches
+# start failing with JSON-decode or "possibly delisted" errors.
+yfinance==1.5.1
+
+# --- Templating / frontend (Jinja2 + HTMX served by FastAPI) ---
+jinja2==3.1.5
+python-multipart==0.0.20
